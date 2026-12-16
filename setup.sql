@@ -192,7 +192,7 @@ begin
   select count(*) into n from players where status = 'approved';
   if n < 3 then raise exception 'Нужно хотя бы 3 подтверждённых участника'; end if;
 
-  update players set recipient_id = null;
+  update players set recipient_id = null where recipient_id is not null;
 
   with s as (
     select id, row_number() over (order by random()) as rn from players where status = 'approved'
@@ -209,7 +209,7 @@ create or replace function admin_undo_draw(p_pw text) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform _check_admin(p_pw);
-  update players set recipient_id = null;
+  update players set recipient_id = null where recipient_id is not null;
   update settings set drawn = false, drawn_at = null where id = 1;
 end $$;
 
