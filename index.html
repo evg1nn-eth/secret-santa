@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайный Санта</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  // ================== НАСТРОЙКИ ==================
+  // Supabase → Project Settings → API (или Data API)
+  window.SANTA_CONFIG = {
+    SUPABASE_URL: 'https://ВАШ-ПРОЕКТ.supabase.co',
+    SUPABASE_ANON_KEY: 'ВАШ-ANON-КЛЮЧ',
+    TITLE: 'Тайный Санта 2027'
+  };
+  // ===============================================
+</script>
+<style>
+  :root{
+    --red:#F55252; --red-dark:#e04343; --red-soft:#fdecec;
+    --ink:#111; --muted:#7a7a7a; --line:#e6e6e6; --bg-soft:#f8f7f5;
+    --green:#2f9e5b; --green-soft:#e6f5ec; --amber:#b5651d; --amber-soft:#fdf0e3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 20px 120px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+  .logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+  .logo span{font-size:24px}
+  h1{font-size:40px;line-height:1.1;font-weight:800;margin:0 0 24px;letter-spacing:-.02em}
+  h2{font-size:28px;font-weight:800;margin:40px 0 16px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px}
+  h2 .count{color:#c9c9c9;font-weight:600}
+  label{display:block;font-weight:700;font-size:16px;margin:24px 0 6px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+  input,textarea{width:100%;font:inherit;font-size:16px;padding:16px 20px;border:1.5px solid var(--line);border-radius:var(--radius);outline:none;background:#fff;transition:border-color .15s}
+  input:focus,textarea:focus{border-color:#bbb}
+  textarea{min-height:104px;resize:vertical}
+  ::placeholder{color:#b5b5b5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:16px 32px;cursor:pointer;background:var(--red);color:#fff;transition:background .15s,opacity .15s}
+  .btn:hover{background:var(--red-dark)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.dark{background:#1b1b1b}.btn.dark:hover{background:#000}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:10px 16px;font-weight:600;font-size:14px}
+  .btn.ghost:hover{background:var(--bg-soft)}
+  .btn.small{padding:10px 16px;font-size:14px}
+  .link{background:none;border:0;padding:0;font:inherit;color:var(--red);cursor:pointer;font-size:16px}
+  .link:hover{text-decoration:underline}
+  .card{background:var(--bg-soft);border:1px solid #eee;border-radius:18px;padding:24px}
+  .notice{border-radius:12px;padding:14px 18px;font-size:15px;margin:0 0 20px}
+  .notice.wait{background:var(--amber-soft);color:var(--amber)}
+  .notice.ok{background:var(--green-soft);color:var(--green)}
+  .notice.err{background:var(--red-soft);color:#c03030}
+  .players{display:flex;flex-direction:column;gap:8px}
+  .player{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid #eee;background:#fafbfc;border-radius:14px;flex-wrap:wrap}
+  .ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none}
+  .pname{font-weight:700;flex:1;min-width:120px}
+  .pname small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .badge{font-size:13px;padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .badge.wait{background:var(--amber-soft);color:var(--amber)}
+  .badge.ok{background:var(--green-soft);color:var(--green)}
+  .badge.grey{background:#eee;color:#777}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:#f4f4f4;border-top:1px solid #e8e8e8;padding:14px 0}
+  .savebar .wrap{padding-top:0;padding-bottom:0;display:flex;align-items:center;gap:16px}
+  .saved{color:var(--green);font-size:14px;opacity:0;transition:opacity .3s}
+  .saved.on{opacity:1}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:180px}
+  /* Рулетка */
+  .reveal{background:linear-gradient(135deg,#F55252,#d93a3a);color:#fff;border-radius:22px;padding:28px;text-align:center;position:relative;overflow:hidden}
+  .reveal .sub{opacity:.85;font-size:15px}
+  .reveal .who{font-size:36px;font-weight:800;margin:10px 0 4px;min-height:44px;letter-spacing:-.01em}
+  .reveal .btn{background:#fff;color:var(--red);margin-top:14px}
+  .reveal .btn:hover{background:#fff4f4}
+  .reveal.spin .who{filter:blur(.5px)}
+  .wishbox{margin-top:16px;text-align:left;background:#fff;color:var(--ink);border-radius:14px;padding:18px 20px}
+  .wishbox b{display:block;margin-bottom:4px;font-size:14px;color:var(--muted);font-weight:600}
+  .wishbox p{margin:0 0 14px;white-space:pre-wrap;word-break:break-word}
+  .wishbox p:last-child{margin-bottom:0}
+  .empty{color:#aaa;font-style:italic}
+  .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%) translateY(-80px);background:#1b1b1b;color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;transition:transform .25s;z-index:10;max-width:90vw}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+  .spacer{height:8px}
+  @media (max-width:560px){h1{font-size:32px}.reveal .who{font-size:28px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const CFG = window.SANTA_CONFIG;
+const LS_TOKEN = 'santa_token', LS_REVEALED = 'santa_revealed', SS_ADMIN = 'santa_admin_pw';
+const $app = document.getElementById('app');
+const AVAS = ['🐱','🐧','🦊','🐻','🐼','🐨','🦁','🐸','🐰','🦌','⛄','🎅','🤶','🐶','🐯','🦉'];
+const COLORS = ['#e8f6ea','#fde8e8','#e6f0fb','#fff3dd','#efe8fb','#e2f6f4','#fbe9f3','#f0f0f0'];
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h}
+function ava(name){const h=hash(name.toLowerCase());return `<div class="ava" style="background:${COLORS[h%COLORS.length]}">${AVAS[h%AVAS.length]}</div>`}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}
+function ssGet(k){try{return sessionStorage.getItem(k)}catch{return null}}
+function ssSet(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}
+
+async function rpc(fn, args = {}){
+  const res = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':CFG.SUPABASE_ANON_KEY,'Authorization':`Bearer ${CFG.SUPABASE_ANON_KEY}`},
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let data = null; try{ data = text ? JSON.parse(text) : null }catch{}
+  if(!res.ok) throw new Error((data && (data.message || data.hint)) || `Ошибка сервера (${res.status})`);
+  return data;
+}
+
+function header(right=''){
+  return `<header><a class="logo" href="#"><span>🎁</span>${esc(CFG.TITLE)}</a>${right}</header>`;
+}
+
+function playersBlock(pub, meName){
+  const list = pub.players || [];
+  return `<h2>Игроки <span class="count">${list.length}</span></h2>
+  <div class="players">${list.map(p=>`
+    <div class="player">${ava(p.name)}
+      <div class="pname">${esc(p.name)}${meName && p.name===meName?' <small>Это вы</small>':''}</div>
+      ${p.status==='approved'
+        ? `<span class="badge ok">${pub.drawn?'В игре':'Ждёт жеребьёвки'}</span>`
+        : `<span class="badge ${pub.drawn?'grey':'wait'}">${pub.drawn?'Не попал в жеребьёвку':'Ждёт подтверждения'}</span>`}
+    </div>`).join('') || '<p class="muted">Пока никого. Будь первым!</p>'}
+  </div>`;
+}
+
+// ---------------- Экран входа ----------------
+async function renderLogin(){
+  let pub = {players:[],drawn:false};
+  try{ pub = await rpc('players_public') }catch(e){ return renderError(e) }
+  $app.innerHTML = `<div class="wrap">${header()}
+    <h1>Тайный Санта 🎄</h1>
+    ${pub.drawn ? `<div class="notice ok">Жеребьёвка уже прошла! Войди под своим именем и PIN, чтобы узнать, кому даришь.</div>` : ''}
+    <div class="card">
+      <form id="joinForm">
+        <label style="margin-top:0">Как тебя зовут?</label>
+        <p class="hint">Имя, по которому тебя узнают друзья</p>
+        <input id="name" maxlength="40" autocomplete="name" placeholder="Например, Женя Симаков" required>
+        <label>PIN-код</label>
+        <p class="hint">4–8 цифр. Придумай сейчас и запомни: по нему ты будешь входить снова</p>
+        <input id="pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" placeholder="••••" required>
+        <div class="spacer"></div><div class="spacer"></div>
+        <button class="btn" id="joinBtn" type="submit">${pub.drawn?'Войти':'Войти или присоединиться'}</button>
+      </form>
+    </div>
+    ${playersBlock(pub)}
+  </div>`;
+  document.getElementById('joinForm').onsubmit = async ev=>{
+    ev.preventDefault();
+    const btn = document.getElementById('joinBtn'); btn.disabled = true;
+    try{
+      const r = await rpc('join_game',{p_name:document.getElementById('name').value,p_pin:document.getElementById('pin').value});
+      lsSet(LS_TOKEN, r.token);
+      toast(r.created ? 'Готово! Ждём подтверждения организатора' : 'С возвращением!');
+      render();
+    }catch(e){ toast(e.message); btn.disabled = false }
+  };
+}
+
+// ---------------- Личный кабинет ----------------
+async function renderMe(token){
+  let me, pub;
+  try{ [me, pub] = await Promise.all([rpc('me',{p_token:token}), rpc('players_public')]) }catch(e){ return renderError(e) }
+  if(!me){ lsSet(LS_TOKEN,null); return renderLogin() }
+
+  let top = '';
+  if(me.drawn && me.recipient){
+    const revealed = lsGet(LS_REVEALED) === token;
+    top = `<div class="reveal" id="reveal">
+      <div class="sub">Ты Тайный Санта для</div>
+      <div class="who" id="who">${revealed ? esc(me.recipient.name) : '🎁 ? ? ?'}</div>
+      ${revealed ? wishHtml(me.recipient) : `<button class="btn" id="spinBtn">Крутить рулетку</button>`}
+    </div>`;
+  } else if(me.drawn){
+    top = `<div class="notice err">Жеребьёвка прошла без тебя — организатор не подтвердил участие. Напиши ему.</div>`;
+  } else if(me.status==='pending'){
+    top = `<div class="notice wait">Ты в списке! Организатор скоро подтвердит, что это действительно ты. Пока можешь заполнить анкету.</div>`;
+  } else {
+    top = `<div class="notice ok">Ты в игре ✅ Жеребьёвка ещё не прошла: заполни анкету, чтобы твоему Санте было проще.</div>`;
+  }
+
+  $app.innerHTML = `<div class="wrap">${header(`<span class="muted">${esc(me.name)}</span>`)}
+    ${top}
+    <h1 style="margin-top:32px">Ваша анкета</h1>
+    <label>Что хотели бы получить в подарок?</label>
+    <p class="hint">Можно оставить пустым — тогда Санта выберет сам</p>
+    <textarea id="wish" maxlength="1000" placeholder="Например: настолку, тёплые носки, книгу по дизайну">${esc(me.wish)}</textarea>
+    <label>Что точно не стоит дарить?</label>
+    <textarea id="nowish" maxlength="1000" placeholder="Признайтесь, что вам больше не нужны конфеты и шампуни">${esc(me.nowish)}</textarea>
+    ${playersBlock(pub, me.name)}
+    <div class="spacer"></div><div class="spacer"></div>
+    <button class="link" id="logout">Выйти</button>
+  </div>
+  <div class="savebar"><div class="wrap"><button class="btn" id="save">Сохранить</button><span class="saved" id="saved">Сохранено ✓</span></div></div>`;
+
+  document.getElementById('save').onclick = async ()=>{
+    const b = document.getElementById('save'); b.disabled = true;
+    try{
+      await rpc('save_profile',{p_token:token,p_wish:document.getElementById('wish').value,p_nowish:document.getElementById('nowish').value});
+      const s = document.getElementById('saved'); s.classList.add('on'); setTimeout(()=>s.classList.remove('on'),2000);
+    }catch(e){ toast(e.message) }
+    b.disabled = false;
+  };
+  document.getElementById('logout').onclick = ()=>{
+    if(!confirm('Выйти? Чтобы вернуться, понадобятся имя и PIN.')) return;
+    lsSet(LS_TOKEN,null); render();
+  };
+  const spin = document.getElementById('spinBtn');
+  if(spin) spin.onclick = ()=>spinRoulette(me, pub, token);
+}
+
+function wishHtml(r){
+  return `<div class="wishbox">
+    <b>Хочет получить</b><p>${r.wish ? esc(r.wish) : '<span class="empty">Пока ничего не написал(а). Загляни позже</span>'}</p>
+    <b>Не стоит дарить</b><p>${r.nowish ? esc(r.nowish) : '<span class="empty">Без ограничений</span>'}</p>
+  </div>`;
+}
+
+function spinRoulette(me, pub, token){
+  const box = document.getElementById('reveal'), who = document.getElementById('who');
+  document.getElementById('spinBtn').remove();
+  const names = pub.players.filter(p=>p.status==='approved' && p.name!==me.name).map(p=>p.name);
+  if(!names.length) names.push(me.recipient.name);
+  box.classList.add('spin');
+  let i = 0, delay = 50;
+  const total = 24 + Math.floor(Math.random()*4);
+  (function tick(){
+    i++;
+    if(i >= total){
+      box.classList.remove('spin');
+      who.textContent = me.recipient.name;
+      box.insertAdjacentHTML('beforeend', wishHtml(me.recipient));
+      lsSet(LS_REVEALED, token);
+      return;
+    }
+    who.textContent = names[Math.floor(Math.random()*names.length)];
+    delay *= 1.07;
+    setTimeout(tick, delay);
+  })();
+}
+
+// ---------------- Админка ----------------
+async function renderAdmin(){
+  const pw = ssGet(SS_ADMIN);
+  if(!pw){
+    $app.innerHTML = `<div class="wrap">${header('<a class="link" href="#">← На сайт</a>')}
+      <h1>Организатор</h1>
+      <form id="af" class="card"><label style="margin-top:0">Пароль организатора</label>
+      <input id="apw" type="password" autocomplete="current-password" required>
+      <div class="spacer"></div><div class="spacer"></div><button class="btn dark">Войти</button></form></div>`;
+    document.getElementById('af').onsubmit = async ev=>{
+      ev.preventDefault();
+      const v = document.getElementById('apw').value;
+      try{ await rpc('admin_list',{p_pw:v}); ssSet(SS_ADMIN,v); renderAdmin() }catch(e){ toast(e.message) }
+    };
+    return;
+  }
+  let d;
+  try{ d = await rpc('admin_list',{p_pw:pw}) }catch(e){ ssSet(SS_ADMIN,null); toast(e.message); return renderAdmin() }
+  const list = d.players, approved = list.filter(p=>p.status==='approved').length, pending = list.length - approved;
+  $app.innerHTML = `<div class="wrap">${header('<button class="link" id="aout">Выйти из админки</button>')}
+    <h1>Организатор</h1>
+    <div class="card">
+      ${d.drawn
+        ? `<p style="margin-top:0"><b>Жеребьёвка проведена ✅</b><br><span class="muted">Каждый видит своего получателя у себя в кабинете. Кто кому дарит, не видно даже тебе.</span></p>
+           <button class="btn ghost" id="undo">Отменить жеребьёвку</button>`
+        : `<p style="margin-top:0"><b>Подтверждено: ${approved}</b>${pending?` · <span style="color:var(--amber)">ждут подтверждения: ${pending}</span>`:''}<br>
+           <span class="muted">Ссылку на сайт кидай всем в общий чат. Подтверждай только тех, кого знаешь, фейков удаляй.</span></p>
+           <button class="btn" id="draw" ${approved<3?'disabled':''}>Провести жеребьёвку</button>
+           ${approved<3?'<p class="hint" style="margin-top:10px">Нужно минимум 3 подтверждённых участника</p>':''}`}
+    </div>
+    <h2>Участники <span class="count">${list.length}</span></h2>
+    <div class="players">${list.map(p=>`
+      <div class="player">${ava(p.name)}
+        <div class="pname">${esc(p.name)}<small>${p.has_wish?'Анкета заполнена':'Анкета пустая'}${p.locked?' · 🔒 заблокирован (много неверных PIN)':''}</small></div>
+        <span class="badge ${p.status==='approved'?'ok':'wait'}">${p.status==='approved'?'Подтверждён':'Ждёт'}</span>
+        <div class="actions">
+          ${!d.drawn && p.status!=='approved'?`<button class="btn small" data-a="approve" data-id="${p.id}">Подтвердить</button>`:''}
+          <button class="btn ghost" data-a="pin" data-id="${p.id}" data-name="${esc(p.name)}">Сбросить PIN</button>
+          ${!d.drawn?`<button class="btn ghost" data-a="remove" data-id="${p.id}" data-name="${esc(p.name)}">Удалить</button>`:''}
+        </div>
+      </div>`).join('') || '<p class="muted">Пока никто не зашёл.</p>'}
+    </div>
+  </div>`;
+
+  document.getElementById('aout').onclick = ()=>{ ssSet(SS_ADMIN,null); location.hash=''; };
+  const act = async (fn,args,msg)=>{ try{ await rpc(fn,{p_pw:pw,...args}); if(msg) toast(msg); renderAdmin() }catch(e){ toast(e.message) } };
+  const draw = document.getElementById('draw');
+  if(draw) draw.onclick = ()=>{
+    const warn = pending ? `\n\n${pending} неподтверждённых участников НЕ попадут в жеребьёвку.` : '';
+    if(confirm(`Провести жеребьёвку для ${approved} участников?${warn}\n\nПосле этого новые люди не смогут присоединиться.`)) act('admin_draw',{},'Жеребьёвка проведена 🎉');
+  };
+  const undo = document.getElementById('undo');
+  if(undo) undo.onclick = ()=>{ if(confirm('Отменить жеребьёвку? Все пары сбросятся, потом можно провести заново.')) act('admin_undo_draw',{},'Жеребьёвка отменена') };
+  $app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.id, a = b.dataset.a;
+    if(a==='approve') act('admin_approve',{p_id:id});
+    if(a==='remove' && confirm(`Удалить «${b.dataset.name}»?`)) act('admin_remove',{p_id:id},'Удалён');
+    if(a==='pin'){ const np = prompt(`Новый PIN для «${b.dataset.name}» (4–8 цифр):`); if(np) act('admin_reset_pin',{p_id:id,p_pin:np},'PIN сброшен'); }
+  });
+}
+
+function renderError(e){
+  const notConfigured = CFG.SUPABASE_URL.includes('ВАШ-ПРОЕКТ');
+  $app.innerHTML = `<div class="wrap">${header()}<h1>Упс</h1><div class="notice err">${notConfigured
+    ? 'Сайт ещё не подключён к базе. Впиши SUPABASE_URL и SUPABASE_ANON_KEY в начале index.html.'
+    : esc(e.message)}</div><button class="btn dark" onclick="render()">Попробовать снова</button></div>`;
+}
+
+function render(){
+  if(location.hash === '#admin') return renderAdmin();
+  const t = lsGet(LS_TOKEN);
+  return t ? renderMe(t) : renderLogin();
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
